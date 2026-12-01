@@ -67,3 +67,36 @@ jobs:
           assert 'binding = "AI"' in wrangler
           print("Manifeste, icône et bindings Wrangler vérifiés.")
           PY
+
+  deploy:
+    name: Déployer sur Cloudflare
+    needs: verify
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Vérifier la présence des secrets Cloudflare
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]]; then
+            echo "::error::Secret GitHub manquant : CLOUDFLARE_API_TOKEN. Ajoute-le dans Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          if [[ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+            echo "::error::Secret GitHub manquant : CLOUDFLARE_ACCOUNT_ID. Ajoute-le dans Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Déployer BARAKA
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
