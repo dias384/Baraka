@@ -3,40 +3,57 @@ export default {
   async fetch(request, env) {
     const cors = {
       "Access-Control-Allow-Origin": "https://dias384.github.io",
-      "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
-      "Content-Type": "application/json; charset=utf-8"
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
     };
 
+    const json = (data, status = 200) =>
+      Response.json(data, { status, headers: cors });
+
     if (request.method === "OPTIONS") {
-      return new Response(null, { headers: cors });
+      return new Response(null, { status: 204, headers: cors });
     }
 
     if (request.method === "GET") {
-      return Response.json({
+      return json({
         status: "ok",
         assistant: "Baraka",
         message: "Le serveur Baraka est prêt."
-      }, { headers: cors });
+      });
     }
 
     if (request.method !== "POST") {
-      return Response.json({ error: "Méthode non autorisée." },
-        { status: 405, headers: cors });
+      return json({ error: "Méthode non autorisée." }, 405);
     }
 
     try {
-      const body = await request.json();
+      const rawBody = await request.text();
+
+      if (new TextEncoder().encode(rawBody).length > 24 * 1024) {
+        return json({ error: "Requête trop volumineuse." }, 413);
+      }
+
+      let body;
+
+      try {
+        body = JSON.parse(rawBody);
+      } catch {
+        return json({ error: "Format de requête invalide." }, 400);
+      }
 
       if (!Array.isArray(body.messages) || !body.messages.length) {
-        return Response.json({ error: "Message manquant." },
-          { status: 400, headers: cors });
+        return json({ error: "Message manquant." }, 400);
       }
 
       const messages = body.messages
-        .filter(m => m &&
+        .filter(m =>
+          m &&
           ["user", "assistant"].includes(m.role) &&
-          typeof m.content === "string")
+          typeof m.content === "string" &&
+          m.content.trim().length > 0
+        )
         .slice(-10)
         .map(m => ({
           role: m.role,
@@ -44,8 +61,7 @@ export default {
         }));
 
       if (messages[messages.length - 1]?.role !== "user") {
-        return Response.json({ error: "Message utilisateur manquant." },
-          { status: 400, headers: cors });
+        return json({ error: "Message utilisateur manquant." }, 400);
       }
 
       const result = await env.AI.run(
@@ -54,7 +70,7 @@ export default {
           messages: [
             {
               role: "system",
-              content: "Tu es Baraka, un assistant personnel bienveillant, intelligent et utile. Tu réponds en français, clairement et naturellement. Tu aides à organiser les idées, les projets et les tâches. Tu respectes la foi de l'utilisateur sans prétendre parler au nom de Dieu. Tu es honnête et concis."
+              content: "Tu es Baraka, un assistant personnel bienveillant, intelligent et utile. Tu réponds en français, clairement et naturellement. Tu aides à organiser les idées, les projets et les tâches. Tu respectes la foi de l'utilisateur sans prétendre parler au nom de Dieu. Tu es honnête, respectueux et concis."
             },
             ...messages
           ],
@@ -62,14 +78,14 @@ export default {
         }
       );
 
-      return Response.json({
+      return json({
         reply: result.response || result.output_text || "Je n'ai pas pu répondre."
-      }, { headers: cors });
+      });
 
     } catch (error) {
-      return Response.json({
+      return json({
         error: "Erreur du serveur IA. Vérifie la configuration."
-      }, { status: 500, headers: cors });
+      }, 500);
     }
   }
 };
