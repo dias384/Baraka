@@ -17,7 +17,9 @@ jobs:
   deploy:
     name: Déploiement Worker + application
     runs-on: ubuntu-latest
-    if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
@@ -31,7 +33,13 @@ jobs:
           test -f public/style.css
           test -f public/sw.js
 
+      - name: Signaler la configuration Cloudflare manquante
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: |
+          echo "::notice::Ajoute CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID dans Settings > Secrets and variables > Actions pour activer le déploiement."
+
       - name: Déployer BARAKA
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -39,6 +47,7 @@ jobs:
           command: deploy
 
       - name: Tester la route de santé en production
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: |
           set -euo pipefail
           for attempt in 1 2 3 4 5 6; do
@@ -50,13 +59,3 @@ jobs:
           done
           echo "Le déploiement a été lancé, mais le test /api/health n'a pas confirmé la disponibilité."
           exit 1
-
-    # Les secrets restent dans les paramètres GitHub et ne sont jamais écrits dans le dépôt.
-  secrets-not-configured:
-    name: Configuration Cloudflare requise
-    runs-on: ubuntu-latest
-    if: ${{ secrets.CLOUDFLARE_API_TOKEN == '' || secrets.CLOUDFLARE_ACCOUNT_ID == '' }}
-    steps:
-      - name: Indiquer les secrets manquants
-        run: |
-          echo "::notice::Ajoute CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID dans Settings > Secrets and variables > Actions pour activer le déploiement automatique."
