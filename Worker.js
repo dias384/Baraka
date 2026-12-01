@@ -14,7 +14,7 @@ const TOOLS = [
   { name: "propose_task", description: "Préparer une proposition d'ajout de tâche. L'utilisateur devra confirmer dans l'interface.", parameters: { type: "object", properties: { text: { type: "string", description: "Intitulé clair de la tâche, maximum 500 caractères." } }, required: ["text"], additionalProperties: false } },
   { name: "propose_note", description: "Préparer une proposition d'ajout de note. L'utilisateur devra confirmer dans l'interface.", parameters: { type: "object", properties: { text: { type: "string", description: "Contenu de la note, maximum 5000 caractères." } }, required: ["text"], additionalProperties: false } },
   { name: "propose_project", description: "Préparer une proposition de création de projet. L'utilisateur devra confirmer dans l'interface.", parameters: { type: "object", properties: { name: { type: "string", description: "Nom du projet, maximum 80 caractères." } }, required: ["name"], additionalProperties: false } }
-]);
+];
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
