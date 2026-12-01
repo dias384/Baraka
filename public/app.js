@@ -126,6 +126,8 @@
       event.preventDefault();
       const message = chatInput.value.trim();
       if (!message || chatSend.disabled) return;
+      const workspaceForThisMessage = chatWorkspace && chatWorkspace.checked ? data : undefined;
+      if (chatWorkspace) chatWorkspace.checked = false;
 
       addChatBubble(message, "user");
       chatHistory.push({ role: "user", content: message });
@@ -138,7 +140,7 @@
         const response = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: chatHistory, workspace: chatWorkspace && chatWorkspace.checked ? data : undefined })
+          body: JSON.stringify({ messages: chatHistory, workspace: workspaceForThisMessage })
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
