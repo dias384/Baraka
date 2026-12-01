@@ -137,7 +137,7 @@
       chatStatus.textContent = "Baraka réfléchit…";
 
       try {
-        const response = await fetch("/api/chat", {
+        const response = await fetch("https://baraka-ai.shebiche.workers.dev/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ messages: chatHistory, workspace: workspaceForThisMessage })
