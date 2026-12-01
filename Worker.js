@@ -34,12 +34,19 @@ export default {
         return json({ error: "Le service Workers AI n'est pas encore activé sur ce Worker." }, 503);
       }
 
-      const length = Number(request.headers.get("content-length") || 0);
-      if (length > 24000) return json({ error: "Message trop volumineux." }, 413);
+      let rawBody;
+      try {
+        rawBody = await request.text();
+      } catch {
+        return json({ error: "Requête illisible." }, 400);
+      }
+      if (new TextEncoder().encode(rawBody).byteLength > 24000) {
+        return json({ error: "Message trop volumineux." }, 413);
+      }
 
       let body;
       try {
-        body = await request.json();
+        body = JSON.parse(rawBody);
       } catch {
         return json({ error: "Requête illisible." }, 400);
       }
