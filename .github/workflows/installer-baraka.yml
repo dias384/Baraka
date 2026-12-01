@@ -100,7 +100,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
-          token="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '\r\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+          token="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
           if [[ "$token" == *"Bearer "* ]]; then
             echo "::error::CLOUDFLARE_API_TOKEN doit contenir uniquement le token brut, sans préfixe Bearer."
             exit 1
