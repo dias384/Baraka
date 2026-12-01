@@ -14,7 +14,7 @@ const TOOLS = [
   { name: "propose_task", description: "Préparer une proposition d'ajout de tâche. L'utilisateur devra confirmer dans l'interface.", parameters: { type: "object", properties: { text: { type: "string", description: "Intitulé clair de la tâche, maximum 500 caractères." } }, required: ["text"], additionalProperties: false } },
   { name: "propose_note", description: "Préparer une proposition d'ajout de note. L'utilisateur devra confirmer dans l'interface.", parameters: { type: "object", properties: { text: { type: "string", description: "Contenu de la note, maximum 5000 caractères." } }, required: ["text"], additionalProperties: false } },
   { name: "propose_project", description: "Préparer une proposition de création de projet. L'utilisateur devra confirmer dans l'interface.", parameters: { type: "object", properties: { name: { type: "string", description: "Nom du projet, maximum 80 caractères." } }, required: ["name"], additionalProperties: false } }
-].map(tool => ({ type: "function", function: { ...tool, strict: false } }));
+]);
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
@@ -73,13 +73,14 @@ export default {
           const calls = Array.isArray(result?.tool_calls) ? result.tool_calls : [];
           const textReply = result?.response || result?.choices?.[0]?.message?.content || "";
           if (!calls.length) { reply = typeof result === "string" ? result : textReply; break; }
-          prompt.push({ role: "assistant", content: JSON.stringify(calls) });
           for (const call of calls.slice(0, 3)) {
-            const name = call.name || call.function?.name;
-            let args = call.arguments || call.function?.arguments || {};
+          for (const call of calls.slice(0, 3)) {
+            const name = call.name;
+            let args = call.arguments || {};
             if (typeof args === "string") { try { args = JSON.parse(args); } catch { args = {}; } }
             const toolResult = runTool(name, args, workspace, actions);
-            prompt.push({ role: "tool", name, content: JSON.stringify(toolResult) });
+            prompt.push({ role: "assistant", content: JSON.stringify(call) });
+            prompt.push({ role: "tool", content: JSON.stringify(toolResult) });
           }
           if (step === 2) {
             const final = await env.AI.run(MODEL, { messages: prompt, max_completion_tokens: 700, temperature: 0.3 });
