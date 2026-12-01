@@ -33,14 +33,15 @@ Le cycle agent actuel est volontairement borné à trois étapes d'appel d'outil
 - Les sujets religieux importants doivent être vérifiés auprès de sources reconnues et de personnes qualifiées ; l'assistant ne remplace pas un savant ou un imam.
 - Ne stocke pas de mots de passe, données bancaires ou informations très sensibles dans l'application.
 
-## Déploiement
+## Déploiement Git natif
 
-Le Worker utilise Cloudflare Workers avec une liaison Workers AI nommée `AI` et des assets statiques dans `public/`. Le workflow GitHub vérifie le code puis déploie automatiquement la branche `main` avec `cloudflare/wrangler-action@v4`. Le déploiement exige deux secrets Actions dans le dépôt :
+Le dépôt utilise Cloudflare Workers Builds pour déployer automatiquement la branche `main`, sans stocker de token Cloudflare dans GitHub Actions.
 
-- `CLOUDFLARE_ACCOUNT_ID` : identifiant brut du compte Cloudflare.
-- `CLOUDFLARE_API_TOKEN` : token API Cloudflare brut, sans préfixe `Bearer `, espaces ajoutés ni guillemets.
+Configuration unique requise : dans Cloudflare, ouvrir le Worker `baraka-ai`, puis **Settings > Builds > Connect** et autoriser l'application Cloudflare à accéder au dépôt GitHub `dias384/Baraka`. Sélectionner la branche `main`, le répertoire racine `/`, et la commande de déploiement `npx wrangler deploy`. Workers Builds génère et gère son propre token de déploiement.
 
-Le token doit avoir le droit **Edit Cloudflare Workers** sur le compte qui héberge le Worker `baraka-ai`. Le workflow teste le token via l'API Cloudflare sans jamais afficher sa valeur, puis lance `wrangler deploy`. Ne place jamais ces secrets dans Git, le code ou les logs.
+Après cette connexion initiale, chaque push sur `main` déclenche le déploiement automatiquement. Les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` ne sont plus nécessaires dans GitHub Actions.
+
+Le workflow GitHub `Vérifier BARAKA` conserve les contrôles de qualité (fichiers, syntaxe JavaScript et configuration Wrangler) ; il ne tente plus un déploiement externe avec un secret invalide.
 
 ## Développement
 
