@@ -83,6 +83,35 @@
   const chatStatus = $("chatStatus");
   const chatSend = $("chatSend");
   let chatHistory = [];
+  const chatWorkspace = $("chatWorkspace");
+  const chatActions = $("chatActions");
+
+  function showProposedActions(actions) {
+    if (!chatActions || !Array.isArray(actions)) return;
+    actions.forEach(action => {
+      if (!action || !["task", "note", "project"].includes(action.type)) return;
+      const value = String(action.type === "project" ? action.name || "" : action.text || "").trim();
+      if (!value) return;
+      const card = document.createElement("div");
+      card.className = "action-proposal";
+      const label = document.createElement("span");
+      label.textContent = "Proposition · " + (action.type === "task" ? "Tâche" : action.type === "note" ? "Note" : "Projet") + " : " + value;
+      const accept = document.createElement("button");
+      accept.type = "button";
+      accept.className = "secondary";
+      accept.textContent = "Ajouter";
+      accept.addEventListener("click", () => {
+        if (action.type === "task") data.tasks.unshift({id:id(),text:value.slice(0,500),created:stamp(),done:false});
+        else if (action.type === "note") data.notes.unshift({id:id(),text:value.slice(0,5000),created:stamp()});
+        else data.projects.unshift({id:id(),name:value.slice(0,80),created:stamp(),status:"En cours"});
+        save();
+        accept.disabled = true;
+        accept.textContent = "Ajouté";
+      });
+      card.append(label, accept);
+      chatActions.appendChild(card);
+    });
+  }
 
   function addChatBubble(text, role) {
     const bubble = document.createElement("div");
@@ -109,7 +138,7 @@
         const response = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: chatHistory })
+          body: JSON.stringify({ messages: chatHistory, workspace: chatWorkspace && chatWorkspace.checked ? data : undefined })
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -121,6 +150,7 @@
         chatHistory.push({ role: "assistant", content: payload.reply });
         chatHistory = chatHistory.slice(-10);
         addChatBubble(payload.reply, "assistant");
+        showProposedActions(payload.actions);
         chatStatus.textContent = "Réponse générée. Vérifie les informations importantes.";
       } catch (error) {
         if (chatHistory[chatHistory.length - 1]?.role === "user") chatHistory.pop();
