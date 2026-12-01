@@ -57,7 +57,7 @@
           <p>Choisis une action réaliste. Baraka t'aide à garder le fil, sans te surcharger.</p>
           <button class="secondary" data-jump="tasks">Voir mes tâches <span>→</span></button>
         </article>
-        <section class="initiative panel" aria-labelledby="initiativeTitle">
+        <details class="utility-fold"><summary>Suggestions et notifications</summary><section class="initiative panel" aria-labelledby="initiativeTitle">
           <p class="eyebrow">BARAKA INITIATIVE</p>
           <h3 id="initiativeTitle">Une petite avancée pour aujourd'hui</h3>
           <p id="initiativeMessage">Baraka prépare une suggestion à partir de tes notes et de tes tâches enregistrées sur cet appareil.</p>
@@ -66,9 +66,9 @@
             <button class="secondary" id="enableNotifications">Activer les notifications</button>
           </div>
           <p class="initiative-status" id="initiativeStatus" role="status">Suggestions calculées sur cet appareil. Tes données ne sont pas envoyées.</p>
-        </section>
+        </section></details>
 
-        <section class="prayer-panel panel" aria-labelledby="prayerTitle">
+        <details class="utility-fold"><summary>Horaires de prière et MAWAQIT (facultatif)</summary><section class="prayer-panel panel" aria-labelledby="prayerTitle">
           <div class="prayer-heading">
             <div>
               <p class="eyebrow">OPTION FACULTATIVE</p>
@@ -127,7 +127,7 @@
               </div>
             </div>
           </details>
-        </section>
+        </section></details>
 
         <section class="ai-panel panel" aria-labelledby="aiTitle">
           <div class="ai-heading">
@@ -147,13 +147,13 @@
             <button id="chatSend" class="primary" type="submit">Envoyer</button>
           </form>
           <p id="chatStatus" class="chat-status" role="status">L'IA répond uniquement après ton envoi. L'historique de cette discussion n'est pas conservé après actualisation.</p>
-          <p class="privacy-note">Confidentialité : seules les phrases que tu envoies dans cette discussion sont transmises à Cloudflare AI pour produire une réponse. Tes notes, tâches et projets ne sont jamais envoyés automatiquement. Évite les informations personnelles ou sensibles.</p>
+          <p class="privacy-note">Confidentialité : seules les phrases que tu envoies dans cette discussion sont transmises à Cloudflare AI pour produire une réponse. Tes notes, tâches et projets ne sont jamais envoyés automatiquement. Évite les informations personnelles ou sensibles.</p></details>
         </section>
         <div class="section-heading"><div><p class="eyebrow">À NE PAS PERDRE DE VUE</p><h2>Récemment ajouté</h2></div></div>
         <div id="recentList" class="stack"></div>
-        <article class="panel privacy"><span class="privacy-icon">◆</span><div><strong>Tes données restent sur cet appareil</strong><p>Tes notes, tâches et projets restent dans le stockage local de ce navigateur. Ils ne sont pas synchronisés. Seuls les messages que tu envoies volontairement à Baraka IA partent vers Cloudflare pour générer une réponse.</p></div></article>
+        <details class="utility-fold"><summary>Confidentialité de tes données</summary><article class="panel privacy"><span class="privacy-icon">◆</span><div><strong>Tes données restent sur cet appareil</strong><p>Tes notes, tâches et projets restent dans le stockage local de ce navigateur. Ils ne sont pas synchronisés. Seuls les messages que tu envoies volontairement à Baraka IA partent vers Cloudflare pour générer une réponse.</p></div></article></details>
 
-        <section class="panel backup-panel" aria-labelledby="backupTitle">
+        <details class="utility-fold"><summary>Sauvegarde et restauration</summary><section class="panel backup-panel" aria-labelledby="backupTitle">
           <p class="eyebrow">PROTÉGER TES DONNÉES</p>
           <h3 id="backupTitle">Sauvegarde BARAKA</h3>
           <p>Exporte tes notes, tâches et projets dans un fichier que tu peux garder. Tu peux le restaurer sur cet appareil plus tard.</p>
@@ -163,7 +163,7 @@
             <input id="backupFile" class="sr-only" type="file" accept="application/json,.json">
           </div>
           <p id="backupStatus" class="chat-status" role="status" aria-live="polite">La sauvegarde reste sous ton contrôle. Aucun fichier n'est envoyé en ligne.</p>
-        </section>
+        </section></details>
       </section>
 
       <section id="notesView" class="view hidden">
@@ -185,10 +185,10 @@
         <p id="projectsEmpty" class="empty">Un projet commence par une intention claire.</p>
       </section>
 
-      <section class="voice-panel panel">
+      <details class="utility-fold"><summary>Dictée vocale</summary><section class="voice-panel panel">
         <div><p class="eyebrow">CAPTURE VOCALE</p><h3>Une idée à l'oral ?</h3><p id="voiceStatus">La dictée dépend de la compatibilité de ton navigateur.</p></div>
         <button id="voiceBtn" class="voice-button" aria-label="Démarrer la dictée">🎙</button>
-      </section>
+      </section></details>
     </main>
     <footer><span>BARAKA</span><span>Une chose après l'autre.</span></footer>
   </div>
