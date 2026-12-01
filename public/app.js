@@ -303,7 +303,72 @@
     } catch (error) { setMawaqitStatus(error.message || "Colle le lien du widget officiel fourni par MAWAQIT."); }
   });
 
-    if("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  
+  // SAUVEGARDE — export et restauration des données personnelles locales.
+  const backupStatus = $("backupStatus");
+  const backupInput = $("backupFile");
+  function setBackupStatus(message) {
+    if (backupStatus) backupStatus.textContent = message;
+  }
+  $("exportBackup")?.addEventListener("click", () => {
+    try {
+      const payload = {
+        format: "baraka-backup",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `baraka-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setBackupStatus("Sauvegarde téléchargée. Garde ce fichier dans un endroit sûr.");
+    } catch {
+      setBackupStatus("La sauvegarde n'a pas pu être créée. Vérifie l'espace disponible sur ton appareil.");
+    }
+  });
+  backupInput?.addEventListener("change", async () => {
+    const file = backupInput.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 2 * 1024 * 1024) throw new Error("Ce fichier dépasse la limite de 2 Mo.");
+      const parsed = JSON.parse(await file.text());
+      const incoming = parsed?.format === "baraka-backup" ? parsed.data : parsed;
+      const validList = (value, kind) => Array.isArray(value) && value.length <= 500 &&
+        value.every(item => item && typeof item === "object" &&
+          typeof item.id === "string" && item.id.length <= 100 &&
+          typeof item.created === "string" && item.created.length <= 100 &&
+          (kind === "project"
+            ? typeof item.name === "string" && item.name.length <= 500
+            : typeof item.text === "string" && item.text.length <= 5000) &&
+          (kind !== "task" || typeof item.done === "boolean"));
+      if (!incoming || !validList(incoming.notes, "note") ||
+          !validList(incoming.tasks, "task") || !validList(incoming.projects, "project")) {
+        throw new Error("Le fichier ne correspond pas à une sauvegarde BARAKA valide.");
+      }
+      if (!window.confirm("Remplacer les notes, tâches et projets de cet appareil par cette sauvegarde ? Pense à exporter l'état actuel avant de continuer.")) return;
+      const restored = {
+        notes: incoming.notes,
+        tasks: incoming.tasks,
+        projects: incoming.projects
+      };
+      localStorage.setItem(KEY, JSON.stringify(restored));
+      data = restored;
+      save();
+      setBackupStatus("Sauvegarde restaurée sur cet appareil.");
+    } catch (error) {
+      setBackupStatus(error.message || "Impossible de lire cette sauvegarde.");
+    } finally {
+      backupInput.value = "";
+    }
+  });
+
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
   }
 
