@@ -1,97 +1,98 @@
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
-const SYSTEM_PROMPT = `Tu es Baraka, un assistant personnel francophone, clair, calme et respectueux.
-Aide l'utilisateur à clarifier ses idées, organiser son quotidien et préparer des étapes réalistes.
-Réponds en français sauf demande contraire. Sois utile et concis.
-N'affirme jamais être humain, ne prétends pas avoir accès au téléphone, aux fichiers, aux notes ou aux comptes de l'utilisateur.
-Tu ne peux agir que sur le texte fourni dans cette conversation : ne prétends pas avoir créé un rappel, modifié une tâche ou effectué une action externe.
-Ne demande pas de mots de passe, de clés API, d'adresse complète ou d'autres informations sensibles.
-Pour les sujets médicaux, juridiques, religieux ou financiers importants, donne des informations générales prudentes et conseille de vérifier auprès d'une personne qualifiée.
-Si tu n'es pas sûr, dis-le clairement.`;
+const SYSTEM_PROMPT = `Tu es Baraka, un agent personnel francophone, clair, calme et respectueux.
+Tu aides à clarifier, planifier et organiser. Réponds en français sauf demande contraire.
+Tu peux utiliser les outils pour consulter le contexte explicitement partagé et préparer des propositions.
+Les outils de création ne modifient jamais directement les données : ils préparent une action qui doit être confirmée par l'utilisateur dans l'interface.
+N'affirme jamais avoir exécuté une action qui n'a pas été confirmée.
+Respecte la confidentialité : n'utilise le contexte personnel que s'il est fourni pour ce message.
+Pour les questions religieuses, n'invente jamais de versets, hadiths ou avis juridiques. Signale les incertitudes et recommande une personne qualifiée pour les questions complexes.
+Pour les sujets médicaux, juridiques ou financiers importants, reste général et prudent.
+Ne demande jamais de mots de passe, clés API ou données sensibles.`;
+
+const TOOLS = [
+  { name: "get_workspace_overview", description: "Consulter les notes, tâches et projets que l'utilisateur a explicitement choisi de partager pour ce message.", parameters: { type: "object", properties: {}, additionalProperties: false } },
+  { name: "propose_task", description: "Préparer une proposition d'ajout de tâche. L'utilisateur devra confirmer dans l'interface.", parameters: { type: "object", properties: { text: { type: "string", description: "Intitulé clair de la tâche, maximum 500 caractères." } }, required: ["text"], additionalProperties: false } },
+  { name: "propose_note", description: "Préparer une proposition d'ajout de note. L'utilisateur devra confirmer dans l'interface.", parameters: { type: "object", properties: { text: { type: "string", description: "Contenu de la note, maximum 5000 caractères." } }, required: ["text"], additionalProperties: false } },
+  { name: "propose_project", description: "Préparer une proposition de création de projet. L'utilisateur devra confirmer dans l'interface.", parameters: { type: "object", properties: { name: { type: "string", description: "Nom du projet, maximum 80 caractères." } }, required: ["name"], additionalProperties: false } }
+].map(tool => ({ type: "function", function: { ...tool, strict: false } }));
 
 function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store"
-    }
-  });
+  return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+}
+function safeWorkspace(value) {
+  if (!value || typeof value !== "object") return null;
+  const pick = (list, kind) => Array.isArray(list) ? list.slice(0, 40).filter(x => x && typeof x === "object").map(x => ({
+    text: String(kind === "project" ? x.name || "" : x.text || "").slice(0, 240),
+    done: kind === "task" ? Boolean(x.done) : undefined
+  })) : [];
+  return { notes: pick(value.notes, "note"), tasks: pick(value.tasks, "task"), projects: pick(value.projects, "project") };
+}
+function runTool(name, args, workspace, actions) {
+  if (name === "get_workspace_overview") {
+    return workspace ? { shared: true, ...workspace } : { shared: false, message: "Aucun espace personnel n'a été partagé pour ce message." };
+  }
+  if (name === "propose_task" && typeof args?.text === "string" && args.text.trim()) {
+    const action = { type: "task", text: args.text.trim().slice(0, 500) }; actions.push(action); return { proposed: true, action };
+  }
+  if (name === "propose_note" && typeof args?.text === "string" && args.text.trim()) {
+    const action = { type: "note", text: args.text.trim().slice(0, 5000) }; actions.push(action); return { proposed: true, action };
+  }
+  if (name === "propose_project" && typeof args?.name === "string" && args.name.trim()) {
+    const action = { type: "project", name: args.name.trim().slice(0, 80) }; actions.push(action); return { proposed: true, action };
+  }
+  return { error: "Outil ou paramètres invalides." };
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
-    if (url.pathname === "/api/health" && request.method === "GET") {
-      return json({ ok: true, aiAvailable: Boolean(env.AI) });
-    }
-
+    if (url.pathname === "/api/health" && request.method === "GET") return json({ ok: true, aiAvailable: Boolean(env.AI), agentTools: true });
     if (url.pathname === "/api/chat") {
-      if (request.method !== "POST") {
-        return json({ error: "Méthode non autorisée." }, 405);
-      }
-      if (!env.AI || typeof env.AI.run !== "function") {
-        return json({ error: "Le service Workers AI n'est pas encore activé sur ce Worker." }, 503);
-      }
-
-      let rawBody;
-      try {
-        rawBody = await request.text();
-      } catch {
-        return json({ error: "Requête illisible." }, 400);
-      }
-      if (new TextEncoder().encode(rawBody).byteLength > 24000) {
-        return json({ error: "Message trop volumineux." }, 413);
-      }
-
+      if (request.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
+      if (!env.AI || typeof env.AI.run !== "function") return json({ error: "Le service Workers AI n'est pas activé sur ce Worker." }, 503);
       let body;
       try {
-        body = JSON.parse(rawBody);
-      } catch {
-        return json({ error: "Requête illisible." }, 400);
-      }
-
-      if (!Array.isArray(body.messages) || body.messages.length < 1) {
-        return json({ error: "Écris un message avant d'envoyer." }, 400);
-      }
-
-      const messages = body.messages.slice(-10).map((item) => {
+        const raw = await request.text();
+        if (new TextEncoder().encode(raw).byteLength > 30000) return json({ error: "Requête trop volumineuse." }, 413);
+        body = JSON.parse(raw);
+      } catch { return json({ error: "Requête illisible." }, 400); }
+      if (!Array.isArray(body.messages) || !body.messages.length) return json({ error: "Écris un message avant d'envoyer." }, 400);
+      const messages = body.messages.slice(-10).map(item => {
         if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string") return null;
         const content = item.content.trim();
-        if (!content || content.length > 1600) return null;
-        return { role: item.role, content };
+        return content && content.length <= 1600 ? { role: item.role, content } : null;
       });
-
-      if (messages.some((item) => item === null) || messages[messages.length - 1]?.role !== "user") {
-        return json({ error: "Format de conversation invalide." }, 400);
-      }
-
+      if (messages.some(x => !x) || messages[messages.length - 1]?.role !== "user") return json({ error: "Format de conversation invalide." }, 400);
+      const workspace = safeWorkspace(body.workspace);
+      const actions = [];
+      const prompt = [{ role: "system", content: SYSTEM_PROMPT }, ...messages];
       try {
-        const result = await env.AI.run(MODEL, {
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            ...messages
-          ],
-          max_tokens: 650
-        });
-
-        const reply = typeof result === "string"
-          ? result
-          : (result?.response || result?.choices?.[0]?.message?.content || "");
-
-        if (typeof reply !== "string" || !reply.trim()) {
-          return json({ error: "Le modèle n'a pas renvoyé de réponse. Réessaie dans un instant." }, 502);
+        let reply = "";
+        for (let step = 0; step < 3; step++) {
+          const result = await env.AI.run(MODEL, { messages: prompt, tools: TOOLS, tool_choice: "auto", max_completion_tokens: 700, temperature: 0.3 });
+          const calls = Array.isArray(result?.tool_calls) ? result.tool_calls : [];
+          const textReply = result?.response || result?.choices?.[0]?.message?.content || "";
+          if (!calls.length) { reply = typeof result === "string" ? result : textReply; break; }
+          prompt.push({ role: "assistant", content: textReply || "" });
+          for (const call of calls.slice(0, 3)) {
+            const name = call.name || call.function?.name;
+            let args = call.arguments || call.function?.arguments || {};
+            if (typeof args === "string") { try { args = JSON.parse(args); } catch { args = {}; } }
+            const toolResult = runTool(name, args, workspace, actions);
+            prompt.push({ role: "tool", name, content: JSON.stringify(toolResult) });
+          }
+          if (step === 2) {
+            const final = await env.AI.run(MODEL, { messages: prompt, max_completion_tokens: 700, temperature: 0.3 });
+            reply = final?.response || final?.choices?.[0]?.message?.content || "";
+          }
         }
-        return json({ reply: reply.trim() });
+        if (typeof reply !== "string" || !reply.trim()) return json({ error: "Baraka n'a pas reçu de réponse exploitable. Réessaie." }, 502);
+        return json({ reply: reply.trim(), actions });
       } catch (error) {
-        return json({ error: "Le service IA a rencontré un problème. Vérifie l'activation et les limites Workers AI, puis réessaie." }, 502);
+        return json({ error: "Le service IA a rencontré un problème. Vérifie Workers AI et réessaie." }, 502);
       }
     }
-
-    if (url.pathname.startsWith("/api/")) {
-      return json({ error: "Route API introuvable." }, 404);
-    }
-
+    if (url.pathname.startsWith("/api/")) return json({ error: "Route API introuvable." }, 404);
     return env.ASSETS.fetch(request);
   }
 };
