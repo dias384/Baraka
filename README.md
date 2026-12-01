@@ -35,7 +35,12 @@ Le cycle agent actuel est volontairement borné à trois étapes d'appel d'outil
 
 ## Déploiement
 
-Le Worker utilise Cloudflare Workers avec une liaison Workers AI nommée `AI` et des assets statiques dans `public/`. Le workflow GitHub actuel effectue des contrôles qualité, pas un déploiement Cloudflare. Le déploiement de la branche `main` doit être configuré et vérifié dans Cloudflare Workers Builds ou déclenché depuis un environnement Cloudflare autorisé.
+Le Worker utilise Cloudflare Workers avec une liaison Workers AI nommée `AI` et des assets statiques dans `public/`. Le workflow GitHub vérifie le code puis déploie automatiquement la branche `main` avec `cloudflare/wrangler-action@v4`. Le déploiement exige deux secrets Actions dans le dépôt :
+
+- `CLOUDFLARE_ACCOUNT_ID` : identifiant brut du compte Cloudflare.
+- `CLOUDFLARE_API_TOKEN` : token API Cloudflare brut, sans préfixe `Bearer `, espaces ajoutés ni guillemets.
+
+Le token doit avoir le droit **Edit Cloudflare Workers** sur le compte qui héberge le Worker `baraka-ai`. Le workflow teste le token via l'API Cloudflare sans jamais afficher sa valeur, puis lance `wrangler deploy`. Ne place jamais ces secrets dans Git, le code ou les logs.
 
 ## Développement
 
