@@ -69,11 +69,10 @@ export default {
       try {
         let reply = "";
         for (let step = 0; step < 3; step++) {
-          const result = await env.AI.run(MODEL, { messages: prompt, tools: TOOLS, tool_choice: "auto", max_completion_tokens: 700, temperature: 0.3 });
+          const result = await env.AI.run(MODEL, { messages: prompt, tools: TOOLS, max_completion_tokens: 700, temperature: 0.3, chat_template_kwargs: { enable_thinking: false } });
           const calls = Array.isArray(result?.tool_calls) ? result.tool_calls : [];
           const textReply = result?.response || result?.choices?.[0]?.message?.content || "";
           if (!calls.length) { reply = typeof result === "string" ? result : textReply; break; }
-          for (const call of calls.slice(0, 3)) {
           for (const call of calls.slice(0, 3)) {
             const name = call.name;
             let args = call.arguments || {};
