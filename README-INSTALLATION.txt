@@ -1,24 +1,31 @@
-# BARAKA INITIATIVE — première étape
+BARAKA — INSTALLATION GITHUB → CLOUDFLARE
 
-Ce paquet ajoute :
-- un panneau « Baraka Initiative » sur le tableau de bord ;
-- des suggestions locales basées sur les tâches, notes et projets déjà stockés dans le navigateur ;
-- un bouton qui demande l'autorisation des notifications et affiche une notification de test.
+IMPORTANT
+- Tu n’as pas à modifier le code dans l’éditeur Cloudflare.
+- Extrais cette archive avant l’envoi : GitHub ne décompresse pas un ZIP déposé dans le dépôt.
+- Le déploiement automatique démarre seulement si le dépôt GitHub est déjà relié au Worker Cloudflare et si la branche suivie est bien « principal ».
 
-## Installation
-Remplace dans le dépôt GitHub les fichiers `index.html`, `app.js`, `style.css` et `sw.js` par ceux de ce paquet. Conserve `manifest.webmanifest` et les autres fichiers existants.
+FICHIERS
+- Worker.js et wrangler.toml à la racine.
+- Tous les fichiers du dossier public restent dans public/.
+- Le Worker s’appelle baraka-ai et son fichier d’entrée est Worker.js (W majuscule).
 
-## Important : limites de cette première étape
-Les suggestions sont calculées localement avec des règles simples. Ce n'est pas encore une IA générative.
-Le bouton de notification vérifie l'autorisation et affiche une notification de test. Il ne programme pas encore des notifications automatiques lorsque le site est fermé.
+REMPLACER LES FICHIERS SUR GITHUB
+1. Télécharge ce ZIP et extrais-le dans l’application Fichiers / Mes fichiers.
+2. Ouvre ton dépôt GitHub et sélectionne la branche « principal ».
+3. Choisis Add file (Ajouter un fichier) > Upload files (Importer des fichiers).
+4. Importe les fichiers extraits en conservant la structure : Worker.js et wrangler.toml à la racine ; les fichiers du dossier public dans public/.
+5. Sur téléphone, l’import d’un dossier entier n’est pas toujours proposé. Si ton sélecteur ne permet pas de garder le dossier public/, n’envoie surtout pas son contenu à la racine. Il faudra faire l’import depuis un ordinateur ou demander à une personne de confiance de conserver cette structure.
+6. Ajoute un message de commit, par exemple « Mise à jour BARAKA », puis valide Commit changes.
+7. Attends la fin du déploiement Cloudflare relié à GitHub. Si rien ne démarre, la liaison du dépôt ou la branche suivie doit être vérifiée dans les réglages Cloudflare. Ne colle pas le code dans l’éditeur Cloudflare.
 
-Pour recevoir de vraies notifications proactives en arrière-plan, il faudra ajouter :
-1. une installation PWA sur l'écran d'accueil de l'iPhone (Safari > Partager > Sur l'écran d'accueil) ;
-2. un serveur HTTPS avec Web Push et des clés VAPID ;
-3. un stockage sécurisé des abonnements Push et un mécanisme de planification ;
-4. une interface de désinscription et de gestion de la fréquence.
+MAWAQIT
+- L’utilisateur final peut ouvrir MAWAQIT, chercher sa mosquée, puis copier le lien de la page et l’enregistrer dans Baraka. Le lien est mémorisé localement sur cet appareil.
+- Pour afficher les horaires directement dans Baraka, il faut un lien iframe officiel fourni par MAWAQIT ou la mosquée.
+- L’API MAWAQIT est privée et non accessible publiquement ; cette version ne contourne pas cette restriction.
+- Référence officielle : https://help.mawaqit.net/fr/articles/11991838-puis-je-utiliser-votre-api
 
-Sur iPhone, les notifications Web Push nécessitent une web-app ajoutée à l'écran d'accueil et une version iOS compatible. L'autorisation doit être demandée après une action explicite de l'utilisateur.
-
-## Confidentialité
-Cette version n'envoie aucune note, tâche ou donnée personnelle à un serveur. Les suggestions sont générées sur l'appareil.
+LIMITES À CONNAÎTRE
+- Les notes, tâches et projets restent enregistrés localement sur l’appareil ; pas de synchronisation automatique entre appareils dans cette version.
+- Les horaires calculés par géolocalisation sont indicatifs. Pour les horaires exacts d’une mosquée, privilégie sa page ou son widget MAWAQIT.
+- Les vérifications de syntaxe ne prouvent pas à elles seules que Workers AI fonctionne en production. Le binding AI, la disponibilité du modèle et les limites du compte Cloudflare doivent être confirmés après déploiement.

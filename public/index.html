@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Baraka — ton espace personnel pour penser, organiser et avancer.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <title>Baraka — Ton espace personnel</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Baraka accueil">
+        <span class="brand-mark">ب</span>
+        <span><strong>Baraka</strong><small>Ton espace personnel</small></span>
+      </a>
+      <span class="status"><i></i> En local</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">TON ESPACE POUR AVANCER</p>
+        <h1>Salam.<br><span>On avance ?</span></h1>
+        <p class="hero-copy">Dépose tes idées. Clarifie tes priorités. Transforme-les en actions.</p>
+        <div class="capture">
+          <label for="quickInput">Qu'est-ce que tu veux garder en tête ?</label>
+          <textarea id="quickInput" rows="2" placeholder="Une idée, une tâche, un objectif…"></textarea>
+          <div class="capture-actions">
+            <select id="captureType" aria-label="Type de contenu">
+              <option value="note">Note</option><option value="task">Tâche</option>
+            </select>
+            <button class="primary" id="captureBtn">＋ Ajouter</button>
+          </div>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Navigation principale">
+        <button class="tab active" data-view="home">Vue d'ensemble</button>
+        <button class="tab" data-view="notes">Notes</button>
+        <button class="tab" data-view="tasks">Tâches</button>
+        <button class="tab" data-view="projects">Projets</button>
+      </nav>
+
+      <section id="homeView" class="view">
+        <div class="section-heading"><div><p class="eyebrow">TON TABLEAU DE BORD</p><h2>Vue d'ensemble</h2></div><span id="todayLabel" class="date-label"></span></div>
+        <div class="stats">
+          <article class="stat"><span id="noteCount">0</span><small>Notes gardées</small></article>
+          <article class="stat"><span id="taskCount">0</span><small>Tâches ouvertes</small></article>
+          <article class="stat"><span id="projectCount">0</span><small>Projets actifs</small></article>
+        </div>
+        <article class="panel daily">
+          <p class="eyebrow">LE CAP DU JOUR</p>
+          <h3>Quelle est ta prochaine petite avancée ?</h3>
+          <p>Choisis une action réaliste. Baraka t'aide à garder le fil, sans te surcharger.</p>
+          <button class="secondary" data-jump="tasks">Voir mes tâches <span>→</span></button>
+        </article>
+        <section class="initiative panel" aria-labelledby="initiativeTitle">
+          <p class="eyebrow">BARAKA INITIATIVE</p>
+          <h3 id="initiativeTitle">Une petite avancée pour aujourd'hui</h3>
+          <p id="initiativeMessage">Baraka prépare une suggestion à partir de tes notes et de tes tâches enregistrées sur cet appareil.</p>
+          <div class="initiative-actions">
+            <button class="primary" id="refreshInitiative">Nouvelle suggestion</button>
+            <button class="secondary" id="enableNotifications">Activer les notifications</button>
+          </div>
+          <p class="initiative-status" id="initiativeStatus" role="status">Suggestions calculées sur cet appareil. Tes données ne sont pas envoyées.</p>
+        </section>
+
+        <section class="prayer-panel panel" aria-labelledby="prayerTitle">
+          <div class="prayer-heading">
+            <div>
+              <p class="eyebrow">OPTION FACULTATIVE</p>
+              <h3 id="prayerTitle">Organiser ma journée autour des prières</h3>
+            </div>
+            <span class="optional-tag">Au choix</span>
+          </div>
+          <p class="prayer-intro">Cette fonction est désactivée par défaut. Si tu l'actives, Baraka demande l'autorisation de ta position pour afficher des horaires calculés pour ton lieu. Tu peux la désactiver à tout moment.</p>
+          <div class="prayer-actions">
+            <button class="primary" id="enablePrayerTimes" type="button">Activer les horaires</button>
+            <button class="secondary hidden" id="disablePrayerTimes" type="button">Désactiver</button>
+          </div>
+          <p id="prayerStatus" class="prayer-status" role="status">Aucune position demandée. Rien n'est activé.</p>
+          <div id="prayerSettings" class="prayer-settings hidden">
+            <label for="prayerMethod">Méthode de calcul</label>
+            <select id="prayerMethod">
+              <option value="3">Ligue islamique mondiale</option>
+              <option value="12">France — UOIF</option>
+              <option value="2">ISNA (Amérique du Nord)</option>
+              <option value="4">Umm al-Qura (Arabie saoudite)</option>
+              <option value="5">Autorité générale égyptienne</option>
+              <option value="1">Université des sciences islamiques, Karachi</option>
+            </select>
+            <label for="prayerSchool">Calcul de l'Asr</label>
+            <select id="prayerSchool">
+              <option value="0">Standard</option>
+              <option value="1">Hanafi</option>
+            </select>
+            <button class="secondary" id="refreshPrayerTimes" type="button">Actualiser les horaires</button>
+          </div>
+          <div id="prayerResults" class="prayer-results hidden">
+            <p class="prayer-date" id="prayerDate"></p>
+            <div id="prayerList" class="prayer-list"></div>
+            <button class="primary" id="planAroundPrayers" type="button">Préparer ma journée avec Baraka IA</button>
+          </div>
+          <details class="mawaqit-details">
+            <summary>Choisir ma mosquée MAWAQIT (facultatif)</summary>
+            <p class="mawaqit-help">Ouvre MAWAQIT, recherche ta mosquée, puis copie l’adresse de sa page et colle-la ici. Tu peux aussi ouvrir MAWAQIT sans enregistrer de choix.</p>
+            <a class="primary mawaqit-link" href="https://mawaqit.net/" target="_blank" rel="noopener noreferrer">Rechercher ma mosquée sur MAWAQIT</a>
+            <label for="mawaqitMosqueUrl">Adresse de la page de ma mosquée (facultatif)</label>
+            <input id="mawaqitMosqueUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://mawaqit.net/fr/…" aria-describedby="mawaqitHelp">
+            <p id="mawaqitHelp" class="mawaqit-help">Colle le lien de la page de ta mosquée. Aucun identifiant n’est nécessaire.</p>
+            <div class="mawaqit-actions">
+              <button class="primary" id="saveMawaqitMosque" type="button">Enregistrer ma mosquée</button>
+              <button class="secondary" id="openMawaqitMosque" type="button">Ouvrir ma mosquée</button>
+              <button class="secondary" id="clearMawaqitMosque" type="button">Effacer mon choix</button>
+            </div>
+            <p id="mawaqitStatus" class="prayer-status" role="status" aria-live="polite">Aucune mosquée enregistrée sur cet appareil.</p>
+            <div class="mawaqit-widget-help">
+              <p>Pour afficher les horaires MAWAQIT directement dans Baraka, il faut le lien du widget officiel (iframe) fourni par MAWAQIT ou la mosquée. Ce lien est différent de l’adresse normale de la page.</p>
+              <label for="mawaqitWidgetUrl">Lien du widget officiel (si fourni)</label>
+              <input id="mawaqitWidgetUrl" type="url" inputmode="url" placeholder="Lien du widget officiel">
+              <button class="secondary" id="showMawaqitWidget" type="button">Afficher le widget dans Baraka</button>
+              <div id="mawaqitFrameWrap" class="mawaqit-frame-wrap hidden">
+                <iframe id="mawaqitFrame" title="Horaires officiels MAWAQIT" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section class="ai-panel panel" aria-labelledby="aiTitle">
+          <div class="ai-heading">
+            <div>
+              <p class="eyebrow">BARAKA IA</p>
+              <h3 id="aiTitle">Parler avec Baraka</h3>
+            </div>
+            <span class="ai-indicator"><i></i> Assistant IA</span>
+          </div>
+          <p class="ai-intro">Pose une question, clarifie une idée ou demande de l'aide pour organiser tes prochaines étapes.</p>
+          <div id="chatLog" class="chat-log" aria-live="polite" aria-label="Conversation avec Baraka">
+            <div class="chat-bubble assistant">Salam ! Je suis Baraka. Je peux t'aider à réfléchir, organiser tes idées et préparer tes prochaines actions.</div>
+          </div>
+          <form id="chatForm" class="chat-form">
+            <label class="sr-only" for="chatInput">Ton message</label>
+            <textarea id="chatInput" rows="2" maxlength="1600" placeholder="Écris ton message…" required></textarea>
+            <button id="chatSend" class="primary" type="submit">Envoyer</button>
+          </form>
+          <p id="chatStatus" class="chat-status" role="status">L'IA répond uniquement après ton envoi. L'historique de cette discussion n'est pas conservé après actualisation.</p>
+          <p class="privacy-note">Confidentialité : seules les phrases que tu envoies dans cette discussion sont transmises à Cloudflare AI pour produire une réponse. Tes notes, tâches et projets ne sont jamais envoyés automatiquement. Évite les informations personnelles ou sensibles.</p>
+        </section>
+        <div class="section-heading"><div><p class="eyebrow">À NE PAS PERDRE DE VUE</p><h2>Récemment ajouté</h2></div></div>
+        <div id="recentList" class="stack"></div>
+        <article class="panel privacy"><span class="privacy-icon">◆</span><div><strong>Tes données restent sur cet appareil</strong><p>Tes notes, tâches et projets restent dans le stockage local de ce navigateur. Ils ne sont pas synchronisés. Seuls les messages que tu envoies volontairement à Baraka IA partent vers Cloudflare pour générer une réponse.</p></div></article>
+      </section>
+
+      <section id="notesView" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">CAPTURER</p><h2>Mes notes</h2></div></div>
+        <div id="notesList" class="stack"></div>
+        <p id="notesEmpty" class="empty">Tes idées importantes trouveront leur place ici.</p>
+      </section>
+
+      <section id="tasksView" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">PASSER À L'ACTION</p><h2>Mes tâches</h2></div></div>
+        <div id="tasksList" class="stack"></div>
+        <p id="tasksEmpty" class="empty">Aucune tâche pour le moment. Ajoute une première action depuis le haut de l'écran.</p>
+      </section>
+
+      <section id="projectsView" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">CONSTRUIRE DANS LA DURÉE</p><h2>Mes projets</h2></div></div>
+        <div class="project-create"><input id="projectInput" maxlength="80" placeholder="Nom d'un projet…"><button id="projectBtn" class="primary">Créer</button></div>
+        <div id="projectsList" class="stack"></div>
+        <p id="projectsEmpty" class="empty">Un projet commence par une intention claire.</p>
+      </section>
+
+      <section class="voice-panel panel">
+        <div><p class="eyebrow">CAPTURE VOCALE</p><h3>Une idée à l'oral ?</h3><p id="voiceStatus">La dictée dépend de la compatibilité de ton navigateur.</p></div>
+        <button id="voiceBtn" class="voice-button" aria-label="Démarrer la dictée">🎙</button>
+      </section>
+    </main>
+    <footer><span>BARAKA</span><span>Une chose après l'autre.</span></footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

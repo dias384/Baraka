@@ -1,0 +1,11 @@
+{
+  "name": "Baraka — Assistant personnel",
+  "short_name": "Baraka",
+  "description": "Un espace personnel pour penser, organiser et avancer avec un assistant IA.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": []
+}
