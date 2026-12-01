@@ -152,6 +152,18 @@
         <div class="section-heading"><div><p class="eyebrow">À NE PAS PERDRE DE VUE</p><h2>Récemment ajouté</h2></div></div>
         <div id="recentList" class="stack"></div>
         <article class="panel privacy"><span class="privacy-icon">◆</span><div><strong>Tes données restent sur cet appareil</strong><p>Tes notes, tâches et projets restent dans le stockage local de ce navigateur. Ils ne sont pas synchronisés. Seuls les messages que tu envoies volontairement à Baraka IA partent vers Cloudflare pour générer une réponse.</p></div></article>
+
+        <section class="panel backup-panel" aria-labelledby="backupTitle">
+          <p class="eyebrow">PROTÉGER TES DONNÉES</p>
+          <h3 id="backupTitle">Sauvegarde BARAKA</h3>
+          <p>Exporte tes notes, tâches et projets dans un fichier que tu peux garder. Tu peux le restaurer sur cet appareil plus tard.</p>
+          <div class="backup-actions">
+            <button class="primary" id="exportBackup" type="button">Télécharger une sauvegarde</button>
+            <label class="secondary backup-import" for="backupFile">Restaurer une sauvegarde</label>
+            <input id="backupFile" class="sr-only" type="file" accept="application/json,.json">
+          </div>
+          <p id="backupStatus" class="chat-status" role="status" aria-live="polite">La sauvegarde reste sous ton contrôle. Aucun fichier n'est envoyé en ligne.</p>
+        </section>
       </section>
 
       <section id="notesView" class="view hidden">
