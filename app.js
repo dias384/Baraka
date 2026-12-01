@@ -142,7 +142,7 @@
   });
 
   // BARAKA IA — discussion reliée au Worker Cloudflare.
-  const BARAKA_API_URL = "https://baraka-ai.shebiche.workers.dev";
+  const BARAKA_API_URL = "https://baraka-ai.shebiche.workers.dev/api/chat";
   const chatStyle = document.createElement("style");
   chatStyle.textContent = `
     #barakaAiLauncher{position:fixed;right:18px;bottom:18px;z-index:9998;border:0;border-radius:999px;padding:14px 18px;background:#243b32;color:#fff;font:600 15px system-ui;box-shadow:0 5px 20px #0003}
