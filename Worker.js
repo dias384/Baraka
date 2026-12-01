@@ -73,7 +73,7 @@ export default {
           const calls = Array.isArray(result?.tool_calls) ? result.tool_calls : [];
           const textReply = result?.response || result?.choices?.[0]?.message?.content || "";
           if (!calls.length) { reply = typeof result === "string" ? result : textReply; break; }
-          prompt.push({ role: "assistant", content: textReply || "" });
+          prompt.push({ role: "assistant", content: JSON.stringify(calls) });
           for (const call of calls.slice(0, 3)) {
             const name = call.name || call.function?.name;
             let args = call.arguments || call.function?.arguments || {};
